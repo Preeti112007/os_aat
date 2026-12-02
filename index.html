@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Memory &amp; Address Translation Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="dashboard">
+    <header class="header">
+      <h1>Virtual Memory &amp; Address Translation Simulator</h1>
+      <p class="specs">
+        Page Size: <strong>256 bytes</strong> &middot;
+        Virtual Pages: <strong>8</strong> (0&ndash;2047) &middot;
+        Physical Frames: <strong>4</strong> (0&ndash;1023) &middot;
+        Replacement: <strong>FIFO</strong>
+      </p>
+    </header>
+
+    <section class="controls-stats" aria-label="Controls and statistics">
+      <form id="translate-form" class="card translate-card" novalidate>
+        <div class="field">
+          <label for="virtual-addr">Virtual Address</label>
+          <span id="addr-hint" class="hint">Enter an integer from 0 to 2047.</span>
+          <div class="input-row">
+            <input
+              type="text"
+              id="virtual-addr"
+              name="virtual_addr"
+              inputmode="numeric"
+              pattern="\d+"
+              enterkeyhint="go"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+              aria-describedby="addr-hint"
+              aria-invalid="false"
+              data-error="addr-error"
+              placeholder="e.g. 520"
+            >
+            <button type="submit" class="btn btn-primary">Translate</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Reset Memory</button>
+          </div>
+          <div id="addr-error" class="error-msg">
+            <span role="img" aria-label="Error">&#x274C;</span>
+            <span id="addr-error-text">Enter a whole number between 0 and 2047.</span>
+          </div>
+        </div>
+      </form>
+
+      <section class="stats-grid" aria-label="Memory statistics">
+        <div class="card stat-card">
+          <span class="stat-label">Total Translations</span>
+          <strong id="stat-total" class="stat-value">0</strong>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Page Hits</span>
+          <strong id="stat-hits" class="stat-value stat-hit">0</strong>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Page Faults</span>
+          <strong id="stat-faults" class="stat-value stat-fault">0</strong>
+        </div>
+      </section>
+    </section>
+
+    <section class="card translation-card" aria-labelledby="translation-heading">
+      <div class="card-header">
+        <h2 id="translation-heading">Translation Steps</h2>
+        <span id="outcome-badge" class="badge badge-neutral">Ready</span>
+      </div>
+      <div id="translation-output" class="translation-output" aria-live="polite">
+        <p class="empty-state">
+          Enter a virtual address (0&ndash;2047) and click <strong>Translate</strong> to view the address breakdown, page table lookup, and physical address.
+        </p>
+      </div>
+    </section>
+
+    <section class="tables-grid" aria-label="Memory tables">
+      <div class="card">
+        <div tabindex="0" role="region" aria-labelledby="page-table-caption" class="table-wrapper">
+          <table class="data-table page-table">
+            <caption id="page-table-caption">Page Table</caption>
+            <thead>
+              <tr>
+                <th scope="col">Page #</th>
+                <th scope="col">Valid</th>
+                <th scope="col">Frame #</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="page-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div tabindex="0" role="region" aria-labelledby="frame-table-caption" class="table-wrapper">
+          <table class="data-table frame-table">
+            <caption id="frame-table-caption">Physical Frames (FIFO Queue)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Frame #</th>
+                <th scope="col">Physical Range</th>
+                <th scope="col">Loaded Page</th>
+                <th scope="col">FIFO Pointer</th>
+              </tr>
+            </thead>
+            <tbody id="frame-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
